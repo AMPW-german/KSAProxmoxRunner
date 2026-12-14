@@ -1,0 +1,35 @@
+# Draft example; copy to /etc/ksa-runner/runner.toml and review every value.
+control_dir = "/var/lib/ksa-runner/control"
+
+[proxmox]
+url = "https://192.168.10.253:8006"
+node = "pve"  # operator record: replace with the real Proxmox node name
+token_credential_file = "/run/credentials/ksa-runner.service/proxmox-api-token"
+# ca_file = "/etc/ksa-runner/proxmox-ca.pem"  # optional private CA chain
+baseline = "baseline"  # pinned active snapshot name; restart uses persisted active baseline
+
+[results]
+# The management VM is 192.168.10.241. OPNsense WAN source NAT is 192.168.10.240.
+host = "192.168.10.241"
+port = 8765
+
+[schedule]
+# Same-day UTC operating window. The admission budget must fit before cutoff.
+opening_utc = "08:00"
+cutoff_utc = "22:00"
+admission_budget = 1600
+
+[timeouts]
+boot = 300
+power = 600
+job = 180
+operation = 90  # mutating task budget, including initial and cleanup rollback
+graceful_shutdown = 120
+stop = 60
+task_settle = 180
+cleanup_budget = 840
+poll_interval = 1
+
+[discord]
+token_credential_file = "/run/credentials/ksa-runner.service/discord-bot-token"
+channel_id = "000000000000000000"

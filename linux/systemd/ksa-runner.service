@@ -1,0 +1,36 @@
+[Unit]
+Description=KSA Proxmox stage-1 VM lifecycle runner
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ksa-runner
+Group=ksa-runner
+StateDirectory=ksa-runner
+StateDirectoryMode=0700
+# Source files are operator-owned, outside the service-writable state directory.
+WorkingDirectory=/opt/ksa-proxmox-runner
+ExecStart=/usr/bin/python3 -m linux.runner --config /etc/ksa-runner/runner.toml service
+# The token files must be root-owned, mode 0400, and outside the repository.
+LoadCredential=proxmox-api-token:/etc/ksa-runner/proxmox-api-token
+LoadCredential=discord-bot-token:/etc/ksa-runner/discord-bot-token
+# SIGTERM sets only an in-memory stop predicate; active work observes it
+# through the normal bounded cancellation and cleanup path. Python >= 3.11 is required.
+# This must exceed the configured graceful shutdown, stop, rollback, and API
+# settlement budget; the documented stage-1 budget is 20 minutes.
+TimeoutStopSec=1200
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/ksa-runner
+RestrictAddressFamilies=AF_INET AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
